@@ -1,0 +1,233 @@
+\pdfobjcompresslevel 0
+\documentclass[a4paper,oneside,12pt]{book}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[francais]{babel}
+\usepackage{sectsty}
+%\chapterfont{\color{blue}} 
+%\usepackage[Glenn]{fncychap}
+%\usepackage[Rejne]{fncychap}
+\usepackage[Lenny]{fncychap}
+\usepackage[table]{xcolor}
+\usepackage{pgf-umlsd}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+\usepackage{xcolor}
+\definecolor{GREY}{rgb}{0.5,0.5,0.5}
+
+ % sets colour of chapters
+\usepackage{pifont}
+\usepackage{enumitem,xcolor}
+\newlist{coloritemize}{itemize}{1}
+\setlist[coloritemize]{label=\textcolor{itemizecolor}{\textbullet}}
+\colorlet{itemizecolor}{.}% Default colour for \item in itemizecolor
+\definecolor{myblue}{RGB}{252,0,50}
+\definecolor{myred}{RGB}{0,152,50}
+
+%\newcommand{\bsquare}{\item[\color{myblue}\ding{110}]} 
+%\newcommand{\barrow}{\item[\color{myblue}\ding{110}]}
+\newcommand{\itemcolor}[1]{% Update list item colour
+  \renewcommand{\makelabel}[1]{\color{#1}\hfil ##1}}
+
+\setlength{\parindent}{0pt}% J
+%add end
+\documentclass[tikz,border=2mm]{standalone}
+\usetikzlibrary{shapes.geometric, arrows}
+\usepackage{listings,chngcntr}
+%\lstset{frame=Trbl,numbers=left}
+
+\usepackage{tikz}
+\usetikzlibrary{trees}
+\usepackage{fancyvrb,xcolor}
+\usepackage{moreverb}
+\usepackage{float}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathrsfs}
+
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{algorithm,algorithmic}
+\usepackage{pdfpages}
+\usepackage{eqparbox,array}
+\usepackage{longtable}
+\usepackage[left=1in, right=1in, top=1in, bottom=1in, includefoot, headheight=28pt]{geometry}
+%\usepackage{hyperref}
+%\usepackage[left=3.5cm,right=2cm,top=2cm,bottom=2.5cm]{geometry}
+%\pgfplotsset{compat=1.12}
+%\usepackage[tableposition=top]{caption}
+
+%%%%%%%%Chapter labels%%%%%
+%1-	chapter_introduction
+%2-	chapter_background
+%3- 	chapter_graph_ordering_heuristics
+%4- 	chapter_degree_aware_scheduling
+%5-	chapter_state_of_the_art
+%6- 	chapter_graph_dsls_improvement
+%7- 	chapter_conclusion
+
+\newcommand{\fonction}[5]
+{
+  \begin{array}{lrcl}
+    #1:&#2& \rightarrow& #3 \\
+    & #4&\mapsto&#5
+  \end{array}
+}
+
+\newtheorem{theo}{\textbf{Theorem}}[section]
+\newtheorem{prop}{\textbf{Property}}[section]
+\newenvironment{proof}[1][Proof:]
+{\begin{trivlist} \item[\hskip \labelsep  {\bfseries #1}]}
+{\end{trivlist}}
+
+\newenvironment{proofInd}[1][Proof indications:]
+{\begin{trivlist} \item[\hskip \labelsep  {\bfseries #1}]}
+{\end{trivlist}}
+
+\renewcommand\algorithmiccomment[1]{%
+  \hfill  \eqparbox{COMMENT}{\scriptsize \textit{#1}}%
+}
+\newcommand\LONGCOMMENT[1]{%
+  \hfill\#\ \begin{minipage}[t]{\eqboxwidth{COMMENT}}#1\strut\end{minipage}%
+}
+\usepackage{tikz}
+\usetikzlibrary{shapes, arrows.meta, positioning}
+\usepackage{float} % pour utiliser [H] et bloquer la figure
+
+\usepackage{url}
+\usepackage{titling}
+
+%opening
+\titleCONCEPTION\textbf{OPTIMISATION DES PROCESSUS METIERS : CAS DE LA CHAINE DE TRAITEMENT DE FIN DE JOURNEE DANS LE CORE BANKING AMPLITUDE BANK A L’AIDE DE JOBSCHEDULER JS7.}
+
+\author{BELEK A EKITE FLEURETTE}
+
+
+\linespread{1.3}
+
+\begin{document}
+\includepdf[pages={1}]{images/couverture.pdf}
+
+\maketitle
+
+%\pagenumbering{alph}
+\pagenumbering{roman}
+
+\newpage
+{\fontsize{16.46}{20}\selectfont
+
+\section*{\centering Dédicaces}
+\paragraph{}{\centeringJe Je dédie ce mémoire à mon père, ÉKITE À KEDI PATRICE, parti trop tôt, mais dont la présence demeure vive dans mon cœur et dans chacune de mes actions.
+
+À ma mère, MFEGUE NDONGO MONIQUE, veuve du défunt ÉKITE, pour sa force, sa patience et son soutien inestimable tout au long de ce parcours.
+
+À mon frère, KEDI À ÉKITE KEMBA JOSEPH, pour sa présence constante, son affection et son encouragement indéfectible.
+
+Une dédicace toute particulière à mon grand frère, NDZANA À ÉKITE ÉTIENNE, pour son soutien sans faille, ses conseils avisés, et son rôle de grand frère motivant, travailleur et inspirant. Son implication constante m’a portée dans les moments les plus décisifs de ma vie.
+
+J’exprime également ma profonde gratitude à toutes les personnes qui, de près ou de loin, ont contribué à la réalisation de ce mémoire.
+
+ }}
+
+ 
+
+\newpage
+{\fontsize{13.46}{13}\selectfont
+\section*{\centering Remerciements}
+
+Au terme de ce projet de fin d’études, je tiens à exprimer ma profonde gratitude à toutes les personnes qui, par leur disponibilité, leur bienveillance et leur engagement, ont contribué à la réussite de ce travail.
+
+Je remercie tout particulièrement Monsieur ABESSOLO, mon encadreur académique, pour  la qualité de ses conseils et son accompagnement tout au long de ce projet.
+
+Ma reconnaissance va également à Monsieur MBASSA, mon encadreur professionnel, pour m’avoir offert l’opportunité de travailler sur des projets enrichissants, et pour m’avoir permis d’évoluer dans un environnement technique stimulant et professionnalisant.
+
+Je remercie également Dr HALID AMINOU, Chef du Département d’Informatique de l’Université de Yaoundé I, pour son suivi et son encadrement rigoureux tout au long de mon parcours académique.
+
+Mes remerciements s’adressent aussi à l’ensemble de l’équipe de la structure EXPERTI'Z CONSULTING, pour leur accueil, leur accompagnement et les ressources mises à ma disposition durant mon stage.
+
+Enfin, j’adresse ma gratitude à toutes les personnes – enseignants, collègues, amis et proches – qui, de près ou de loin, ont soutenu la réalisation de ce mémoire.
+}
+ 
+ .
+\newpage
+{\fontsize{13.46}{18}\selectfont
+\section*{Avant Propos}
+\paragraph{}{
+
+
+Ce mémoire, fruit de plusieurs mois de travail, s’inscrit dans le cadre de la validation de mon diplôme de Master professionnel en Systèmes d’Information et Génie Logiciel à l’Université de Yaoundé I. Il témoigne d’une expérience professionnelle enrichissante vécue au sein de la société Experti'z Consulting, entreprise spécialisée dans le conseil et les solutions numériques pour le secteur bancaire.
+
+Ce travail m’a permis de mettre en pratique les connaissances acquises au cours de ma formation, tout en découvrant les réalités du monde professionnel à travers un projet à forte valeur ajoutée.
+
+Je tiens à exprimer ma profonde gratitude à toutes les personnes qui m’ont accompagnée tout au long de ce projet. Mes remerciements vont tout particulièrement à mon encadreur académique pour son suivi méthodologique, ainsi qu’à mon tuteur en entreprise chez Experti'z Consulting pour sa confiance, ses orientations techniques et son soutien constant. Je remercie également l’ensemble de l’équipe d’Experti'z Consulting pour son accueil chaleureux et sa précieuse collaboration.
+}
+}
+
+\newpage
+{\fontsize{13.46}{13}\selectfont
+\section*{Résumé}
+\paragraph{}{
+Les institutions bancaires dépendent fortement de processus informatiques complexes, dont la chaine de traitements de fin de journée (TFJ), essentiel pour la clôture des opérations financières, la génération des écritures comptables et la production des rapports réglementaires. Ce mémoire porte sur l’optimisation de la chaîne TFJ dans le système bancaire Amplitude BANK, via l’intégration de l’ordonnanceur de tâches JobScheduler JS7.
+
+L’objectif est d’automatiser les traitements batch, d’améliorer la supervision et de réduire les risques liés aux interventions manuelles. Ce travail, réalisé chez Expertiz Consulting, comprend l’analyse des performances du TFJ actuel dans Amplitude , la conception d’un schéma automatisé et le déploiement technique de la solution optimisée.
+
+Les résultats démontrent une nette amélioration de la fiabilité, de la traçabilité et de l’efficacité du TFJ, renforçant ainsi la surveillance et la maîtrise opérationnelle dans un contexte bancaire exigeant.
+
+}
+
+}
+
+\newpage
+{\fontsize{13.46}{13}\selectfont
+\section*{Abstract}
+\paragraph{}{
+
+Banking institutions rely heavily on complex and sensitive IT business processes, among which the End-of-Day Processing (EODP) is crucial for closing financial operations, generating accounting entries, and producing regulatory reports. This thesis focuses on the optimization of the EODP chain within the Amplitude BANK Core Banking System through the integration of the JobScheduler JS7 task scheduler.
+
+The main goal is to automate batch processing sequences, enhance monitoring capabilities, and minimize operational risks associated with manual executions. Conducted at Expertiz Consulting, the project involved analyzing the existing system, designing an automated workflow, and technically deploying the scheduling solution.
+
+Results demonstrate a significant improvement in reliability, traceability, and processing efficiency, thereby strengthening operational oversight in a demanding banking environment. This work aligns with the broader domain of business process optimization, leveraging automation to improve critical banking workflows.
+
+ 
+
+ 
+}
+
+%\end{abstract}
+}
+\newpage
+\tableofcontents
+
+%\tableoffigures
+%\listoftables
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\pagenumbering{arabic}
+\input{chap_1_introduction.tex}
+\input{chap_2_structure_de_stage.tex}
+\input{chap_3_revue_de_la_littérature.tex}
+\input{chap_4_Proposition_d’une_solution.tex}
+\input{chap_5_mise_en_place.tex}
+\input{chap_6_résultats.tex}
+\input{conclusion_générale.tex}
+\bibliographystyle{plain}
+\bibliography{bibli}
+\appendix
+%\input{appendix}
+\end{document}

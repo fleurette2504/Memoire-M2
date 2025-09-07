@@ -1,0 +1,585 @@
+\chapter { \color{grey}IMPLEMENTATION DE LA SOLUTION}
+
+\paragraph{}
+les lignes qui suivent decrivent  la mise en œuvre concrète de la solution d’optimisation du traitement de fin de journée (TFJ) proposée au chapitre 4. Il présente les étapes d’installation et de configuration de JobScheduler JS7, l’orchestration des jobs TFJ, la supervision, la journalisation, les tests de validation, ainsi que les aspects de sécurité et de contraintes techniques. L’objectif est de transformer la conception et les modèles métiers en une infrastructure opérationnelle capable d’automatiser et de superviser efficacement le TFJ dans Amplitude BANK. 
+
+
+\section{Préparation de l’environnement }
+\subsection{Infrastructure matérielle et virtuelle }
+
+    \item \textbf{Serveurs RHEL 9} : machines virtuelles VMware avec 4 vCPU et 8 Go RAM minimum.
+    \item \textbf{Composants JS7 déployés} :
+\begin{itemize}
+    \item \verb|js7_js7__controller_unix.2.7.4.tar.gz : 
+orchestre l’exécution des jobs et supervise les agents.
+    \item \verb|js7_js7__agent_unix.2.7.4.tar.gz : 
+exécute les jobs batch sur chaque serveur métier.
+    \item \verb|js7_js7__joc_linux.2.7.4.tar.gz : 
+interface web pour supervision et contrôle.
+\end{itemize}
+    \item \textbf{Base de données} : MySQL 8.0 installée sur un serveur dédié (\verb|mysql-server-8.0|), utilisée par JS7 pour stocker les informations de jobs, historiques et logs. 
+\subsection{Pré-requis système}
+Avant l'installation de JobScheduler JS7 2.7.4, assurez-vous que le serveur dispose de :  
+\begin{itemize}
+    \item RHEL 9 
+    \item Java 17 (OpenJDK 17).
+    \item MySQL 8 installé et configuré pour autoriser les connexions locales et distantes.
+    \item Un utilisateur Linux dédié \texttt{scheduler} pour l'installation.
+    \item Accès root pour certaines commandes.
+\end{itemize}
+\subsection{Installation de Java 17}
+\begin{verbatim}
+# yum install -y epel-release
+# yum update -y
+# yum install -y java-17-openjdk
+# java -version
+openjdk version "17.0.8" 2023-07-18 LTS
+OpenJDK Runtime Environment (build 17.0.8+7-LTS)
+OpenJDK 64-Bit Server VM (build 17.0.8+7-LTS, mixed mode, sharing)
+\end{verbatim}
+
+\subsection{Installation et configuration de MySQL 8}
+\begin{verbatim}
+# yum install -y @mysql
+# systemctl enable mysqld
+# systemctl start mysqld
+# mysql_secure_installation
+\end{verbatim}
+
+\subsubsection{Création de la base de données pour JS7 :  }
+\begin{verbatim}
+# mysql -u root -p
+mysql> CREATE DATABASE scheduler;
+mysql> CREATE USER 'js7user'@'localhost' IDENTIFIED BY 'js7password';
+mysql> GRANT ALL PRIVILEGES ON scheduler.* TO 'js7user'@'localhost';
+mysql> FLUSH PRIVILEGES;
+mysql> EXIT;
+\end{verbatim}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{js7 tables.PNG}
+    \caption{Les tables de js7 dans la base de données}
+    \label{fig:si}
+\end{figure}
+\subsection{Préparation de l'utilisateur d'installation}
+\begin{verbatim}
+# useradd scheduler -m -p scheduler
+# passwd scheduler
+# visudo
+# Ajouter les lignes suivantes:
+Defaults:scheduler !requiretty
+scheduler ALL=(ALL) NOPASSWD: ALL
+\end{verbatim}
+
+\subsection{Téléchargement des packages JS7 2.7.4}
+\begin{verbatim}
+$ su - scheduler
+$ curl -O https://download.sos-berlin.com/JobScheduler.2.7.4/js7_joc_linux.2.7.4.tar.gz
+$ curl -O https://download.sos-berlin.com/JobScheduler.2.7.4/js7_controller_unix.2.7.4.tar.gz
+$ curl -O https://download.sos-berlin.com/JobScheduler.2.7.4/js7_agent_unix.2.7.4.tar.gz
+\end{verbatim}
+
+\section{Installation de JS7}
+\subsection{Installation du JOC Cockpit}
+\subsubsection{Décompression et configuration}
+\begin{verbatim}
+$ tar xvzf js7_joc_linux.2.7.4.tar.gz
+$ cd joc_linux.2.7.4
+\end{verbatim}
+
+Modifier le fichier \texttt{joc_install.xml} pour :  
+\begin{itemize}
+    \item Chemin d’installation : \texttt{/opt/sos-berlin.com/js7/joc}
+    \item Répertoire Jetty : \texttt{/home/scheduler/sos-berlin.com/js7/joc}
+    \item Base de données MySQL :
+\begin{verbatim}
+<entry key="reporting.databaseDbms" value="mysql"/>
+<entry key="reporting.databaseHost" value="localhost"/>
+<entry key="reporting.databasePort" value="3306"/>
+<entry key="reporting.databaseSchema" value="scheduler"/>
+<entry key="reporting.databaseUser" value="js7user"/>
+<entry key="reporting.databasePassword" value="js7password"/>
+\end{verbatim}
+\end{itemize}
+
+\subsubsection{Installation et démarrage}
+\begin{verbatim}
+$ ./setup.sh joc_install.xml
+$ sudo -E java -jar ./joc.2.7.4.jar joc_install.xml
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{joc install ok.PNG}
+    \caption{Enter Caption}
+    \label{fig:placeholder}
+\end{figure}
+# systemctl start joc.service
+# systemctl enable joc.service
+# systemctl status joc.service
+\end{verbatim}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{joc install ok.PNG}
+    \caption{installation du Joc cockpit}
+    \label{fig:si}
+\end{figure}
+\subsubsection{Fichiers journaux du JOC Cockpit}
+\begin{verbatim}
+/var/log/sos-berlin.com/js7/joc/
+Install_V2.7.4_YYYYMMDDHHMMSS.log
+joc.log
+jetty.log
+auditLog.log
+
+Accédez au JOC Cockpit via : http://<adresse_serveur>:4446
+\end{verbatim}
+\paragraph{}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{joc.png}
+    \caption{interface du Joc }
+    \label{fig:si}
+\end{figure}
+\subsection{Installation du Controller JS7}
+\subsubsection{Décompression et configuration}
+\begin{verbatim}
+$ sudo tar xvzf js7_controller_unix.2.7.4.tar.gz -C /opt/sos-berlin.com/js7/
+$ sudo chown -R scheduler. /opt/sos-berlin.com/js7/controller/
+$ cd /opt/sos-berlin.com/js7/controller/bin
+$ cp -p controller_instance.sh-example controller_instance.sh
+\end{verbatim}
+
+\subsubsection{Démarrage et configuration systemd}
+\begin{verbatim}
+$ ./controller_instance.sh start
+$ ./controller_instance.sh status
+
+# sudo vim /usr/lib/systemd/system/controller.service
+# Ajouter:
+[Unit]
+Description=SOS JS7 Controller -id=controller
+After=syslog.target
+After=network.target
+
+[Service]
+Type=forking
+PIDFile=/opt/sos-berlin.com/js7/controller/var/logs/controller.pid
+ExecStart=/opt/sos-berlin.com/js7/controller/bin/controller_instance.sh start
+ExecStop=/opt/sos-berlin.com/js7/controller/bin/controller_instance.sh stop
+User=scheduler
+StandardOutput=syslog+console
+StandardError=syslog+console
+TimeoutStopSec=60
+TasksMax=infinity
+
+[Install]
+WantedBy=multi-user.target
+
+$ sudo systemctl enable controller.service
+$ sudo systemctl daemon-reload
+$ sudo systemctl start controller.service
+$ sudo systemctl status controller.service
+\end{verbatim}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{controller.png}
+    \caption{status du controller}
+    \label{fig:si}
+\end{figure}
+\subsubsection{Journaux du Controller}
+\begin{verbatim}
+/var/log/sos-berlin.com/js7/controller/
+controller.log
+controller-debug.log
+watchdog.log
+controller.pid
+\end{verbatim}
+
+\subsection{Installation de l'Agent JS7}
+\subsubsection{Décompression et configuration}
+\begin{verbatim}
+$ sudo tar xvzf js7_agent_unix.2.7.4.tar.gz -C /opt/sos-berlin.com/js7/
+$ sudo chown -R scheduler. /opt/sos-berlin.com/js7/agent
+$ cd /opt/sos-berlin.com/js7/agent/bin
+$ cp -p agent_instance.sh-example agent_4445.sh
+\end{verbatim}
+
+\subsubsection{Démarrage et configuration systemd}
+\begin{verbatim}
+$ ./agent_4445.sh start
+$ ./agent_4445.sh status
+
+# sudo vim /usr/lib/systemd/system/agent_4445.service
+# Ajouter:
+[Unit]
+Description=SOS JS7 Agent -port=4445
+After=syslog.target
+After=network.target
+
+[Service]
+Type=forking
+PIDFile=/opt/sos-berlin.com/js7/agent/var_4445/logs/agent.pid
+ExecStart=/opt/sos-berlin.com/js7/agent/bin/agent_4445.sh start
+ExecStop=/opt/sos-berlin.com/js7/agent/bin/agent_4445.sh stop
+User=scheduler
+StandardOutput=syslog+console
+StandardError=syslog+console
+TimeoutStopSec=60
+TasksMax=infinity
+
+[Install]
+WantedBy=multi-user.target
+
+$ sudo systemctl enable agent_4445.service
+$ sudo systemctl start agent_4445.service
+$ sudo systemctl status agent_4445.service
+\end{verbatim}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{agent.png}
+    \caption{statut de l agent sur le serveur Amplitude}
+    \label{fig:si}
+\end{figure}
+\subsubsection{Journaux de l'Agent}
+\begin{verbatim}
+/var/log/sos-berlin.com/js7/agent/agent_4445/
+agent.log
+agent-debug.log
+watchdog.log
+agent.pid
+
+
+Configuration et vérification finale
+Accédez au JOC Cockpit via : http://<adresse_serveur>:4446 et ajouter le controller et l'agent du serveur Amplitude
+\end{verbatim}
+\newpage
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{ajout du controller.PNG}
+    \caption{Ajout du controller au joc}
+    \label{fig:si}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{ajout agent.PNG}
+    \caption{Ajout des agents d' execution des jobs}
+    \label{fig:si}
+\end{figure}
+
+\newpage
+\section{Création et configuration des workflows TFJ }
+
+\subsection{où se trouve les programmes TFJ dans Amplitude bank  ?}
+\paragraph{}
+ Le Traitement de Fin de Journée (TFJ) dans Amplitude Bank repose sur l’exécution automatisée de programmes batch. Chaque tâche métier à exécuter est décrite dans la table \verb|bknom| pour le code \verb|ctab=089|. Nous allons extraire  chaque programme dans la bknom  en jobs JS7 pour permettre l’orchestration, la supervision et l’historisation des traitements en un workflow global dans JS7 .
+
+L’objectif de cette section est de montrer la méthode complète de création et de configuration des jobs TFJ, depuis l’extraction des données jusqu’à la génération des workflows JS7.
+
+ 
+\subsection{Extraction des jobs depuis bknom}
+
+
+\begin{verbatim}
+
+SELECT cacc, lib1, lib3, lib5
+FROM bknom where ctab=089 ;
+ \end{verbatim}
+
+Les traitements de Fin de Journée (TFJ) de l’application Amplitude Bank sont initialement définis dans la table Oracle \texttt{bknom}.  
+Cette table contient les informations essentielles décrivant chaque programmes de la chaine pour ctab=089:  
+
+\begin{itemize}
+    \item \texttt{cacc} : code du programme,
+    \item \texttt{lib1} : libellé fonctionnel,
+    \item \texttt{lib3} : nom du programme batch à exécuter,
+    \item \texttt{lib5} : éventuelles informations complémentaires.
+\end{itemize}
+
+Un extrait de la table est présenté ci-dessous :  
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{|c|l|l|l|}
+\hline
+\textbf{cacc} & \textbf{lib1} & \textbf{lib3} & \textbf{lib5} \\ \hline
+000345 & [ISI] Compta frais dossiers & pimaj042   & \\ \hline
+003760 & [CTB] Miscellaneous PrintOut & cbedficcom & \\ \hline
+003770 & [CTB] Miscellaneous PrintOut & cbedficcli & \\ \hline
+003780 & [CTB] Miscellaneous PrintOut & cbedccp    & \\ \hline
+\end{tabular}
+\caption{Exemple de jobs TFJ extraits de la table \texttt{bknom}}
+\end{table}
+\newpage
+\subsection{Extraction des données}
+ La première étape consiste à extraire les données de la table bknom afin de produire pour chaque instance TFJ son job exploitable pour le workflow  global du TFJ dans JS7.
+
+ Le script python se connecte directement à la base de données Oracle Amplitude UP pour récupérer les informations nécessaires depuis la table correspondant à la nomenclature \textbf{089}.
+
+\begin{itemize}
+    \item Connexion à la base Oracle : le script utilise un DSN pour se connecter et exécute une requête SQL filtrant les colonnes pertinentes, notamment lib3 et \verb|CACC|.
+    \item Filtrage des données : les programmes marqués comme non exécutables (colonne lib4 = 'N') sont exclus.
+    \item Création des jobs et workflows : pour chaque ligne de la table, le script génère un job avec ses paramètres d’exécution et les assemble dans un fichier de workflow global.
+\end{itemize}
+Chaque exécution du script génère un fichier JSON global et les fichiers individuels pour chaque job, prêts à être importés dans JS7. Par exemple :
+
+  
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{scriptjob.png}
+    \caption{Script de definitions en job }
+    \label{fig:si}
+\end{figure}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{convertbknom.png}
+    \caption{\textbf{Fichiers de jobs individuels}  }
+    \label{fig:si}
+\end{figure}
+\newpage
+\subsection{Scripts d'exécution des jobs TFJ}
+\paragraph{}
+Le traitement de fin de journée (\textbf{TFJ}) dans Sopra Banking Amplitude est structuré en trois étapes principales et successives, orchestrées  :
+
+\begin{itemize}
+    \item \textbf{Pré-chemin critique} : il regroupe l’ensemble des programmes batch qui peuvent être exécutés avant la fermeture des agences. Ces traitements permettent notamment de préparer les données et de mettre en condition l’environnement pour le cœur du TFJ.
+    \item \textbf{Chemin critique} : il constitue la phase centrale et la plus sensible du TFJ. Elle contient tous les traitements batch indispensables, exécutés lorsque les agences sont fermées, et conditionne la cohérence et la clôture correcte de la journée bancaire.
+    \item \textbf{Post-chemin critique} : cette dernière étape regroupe les traitements pouvant s’exécuter après la réouverture des agences. Moins critiques, ils concernent principalement les éditions et opérations complémentaires.
+\end{itemize}
+ 
+\subsubsection{Programmes du chemin critique}
+ \textbf{Le script \texttt{execEOD.sh}}
+\paragraph{}
+Le cœur du traitement de fin de journée est orchestré par le script 
+\texttt{execEOD.sh}, dont la mission est de lancer automatiquement les programmes 
+batch correspondant au chemin critique.
+execEOD.sh est utilisé pour exécuter les programmes TFJ en prenant le paramètre CACC, qui correspond au
+numéro d’ordonnancement du job, et le lancer via le programme cbwkltrt pour les traitements de
+fin de journée.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{exec.png}
+    \caption{Script de lancement du programme critique}
+    \label{fig:si}
+\end{figure}
+\subsubsection{Programmes pré- et post-TFJ}
+\textbf{Le script execSilence.sh}
+ce script joue un rôle central, car il gère l’exécution séquentielle 
+des jobs indispensables au bon déroulement du TFJ, dans un ordre prédéfini, 
+tout en assurant la journalisation des traitements.
+
+En complément du script \texttt{execEOD.sh} dédié à l’exécution des programmes du chemin critique, 
+le script \texttt{execSilence.sh} est utilisé pour automatiser l’exécution silencieuse de certains 
+programmes spécifiques aux phases pré- et post-TFJ. 
+
+Ces programmes, bien que non centraux dans le cœur du traitement, 
+assurent la mise en condition du système et la continuité opérationnelle 
+avant et après l’exécution des jobs critiques. On distingue notamment : 
+
+\begin{itemize}
+    \item \textbf{cbwklav} : mise en condition préalable au TFJ (pré-TFJ), 
+    permettant de préparer l’environnement avant le déclenchement du chemin critique.
+    \item \textbf{cbwklap} : mise en condition post-traitement (post-TFJ), 
+    garantissant le retour à un état stable après l’exécution du TFJ.
+    \item \textbf{cbwklclsc} : fermeture silencieuse du site central, 
+    généralement déclenchée avant le chemin critique.
+    \item \textbf{cbwklopsc} : ouverture silencieuse du site central, 
+    réalisée après les traitements du chemin critique.
+\end{itemize}
+
+
+
+  \begin{itemize}
+      \item Il reçoit en paramètres le \textbackslash{}textbf\{module\} et le {programme\} à exécuter.
+
+  \end{itemize}
+\begin{itemize}
+    \item Il configure l’environnement Amplitude nécessaire (variables liées au terminal, au scheduler externe et aux fichiers de logs).
+\end{itemize}
+
+ \begin{itemize}
+     \item Il active le mode silencieux grâce à la variable{SILENCE=1\}, afin d’éviter les sorties non désirées pendant l’exécution.
+ \end{itemize}
+
+ \begin{itemize}
+     \item Il redirige les événements et messages vers des journaux dédiés (\{DELTA\_LOG\} et \{/tmp/traceSilence.txt\}).
+ \end{itemize}
+
+  \begin{itemize}
+      \item Il exécute le programme cible (au format {.42r\}) via l’interpréteur {fglrun\}, en transmettant les paramètres nécessaires.
+  \end{itemize}
+
+  \begin{itemize}
+      \item Il capture le code retour de l’exécution et l’inscrit dans les logs avant de le renvoyer au système appelant.
+  \end{itemize}
+
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{execsilence.png}
+    \caption{exécution des programmes pré- et post-TFJ }
+    \label{fig:si}
+\end{figure}
+
+\subsection{Importation et orchestration des jobs sur JS7}
+
+\subsubsection{Les fichiers .json}
+
+Les fichiers générés pour l’ordonnancement des traitements TFJ dans Amplitude BANK sont au format \textbf{JSON}, ce qui permet leur importation directe dans le système JS7. Chaque fichier représente soit un \textbf{workflow global}, soit un \textbf{job spécifique}.
+
+\begin{itemize}
+    \item \textbf{Workflow global} :
+| contient l’ensemble de la structure du workflow, incluant les relations entre les jobs, les conditions de démarrage et de fin, ainsi que les éventuelles dépendances. Il permet de représenter la chaîne complète des traitements de fin de journée.
+    \item \textbf{Fichier de job} :
+
+ Chaque job est décrit dans son propre fichier \verb|.json|. Ce fichier contient les informations nécessaires pour l’exécution d’une tâche spécifique, notamment :
+    \begin{itemize}
+        \item Le script associé (\verb|execEOD.sh| ou \verb|execSilence.sh|)
+        \item Les paramètres requis sont numéro d’ordonnancement \verb|CACC| ou le module \verb|lib3|
+        \item Les critères de succès ou d’échec pour l’orchestration automatique
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Procédure d’importation dans JS7}
+
+\begin{enumerate}
+Accédez à l’interface JOC Cockpit de JS7 avec un compte administrateur.
+
+    \item \textbf{Navigation vers l’option d’importation}
+Dans le tableau de bord, ouvrez la section dédiée à l’importation de workflows et de jobs.
+
+    \item \textbf{Sélection des fichiers JSON}
+Cliquez sur \textbf{Importer} et sélectionnez les fichiers générés :
+
+    \begin{itemize}
+        \item Workflow global (chaîne complète des jobs)
+        \item Fichiers individuels des jobs
+    \end{itemize}
+
+    \item \textbf{Validation de l’importation}
+    \begin{itemize}
+        \item Assurez-vous que tous les workflows et jobs ont été correctement pris en compte par JS7.
+        \item Vérifiez que chaque job apparaît dans le JOC Cockpit et qu’il est lié au bon workflow.
+    \end{itemize}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{jobtfj.png}
+    \caption{importation json globale }
+    \label{fig:si}
+\end{figure}
+
+    \item \textbf{Ajustements post-importation}
+    \begin{itemize}
+        \item  modification des paramètres et  relations entre les jobs dans l’interface.
+        \item Contrôl des dépendances pour garantir que les jobs s’exécutent dans le bon ordre.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Vérification des workflows et jobs}
+
+Une fois l’importation effectuée, il est crucial de vérifier la configuration pour assurer une exécution fiable du TFJ. Les points de contrôle incluent :
+
+\begin{enumerate}
+    \item \textbf{Validité des paramètres}
+Vérifier que tous les paramètres nécessaires aux jobs sont correctement passés aux scripts (\verb|CACC|, \verb|lib3|, etc.).
+
+    \item \textbf{Dépendances entre les jobs}
+S’assurer que les jobs sont déclenchés dans le bon ordre selon les règles métier et les exigences du workflow.
+
+    \item \textbf{Logique des workflows}
+    \begin{itemize}
+        \item Contrôler que les workflows respectent la logique métier, par exemple que chaque job démarre uniquement après la réussite du job précédent.
+        \item Vérifier que les conditions de démarrage et de fin sont correctement configurées pour chaque étape du TFJ.
+    \end{itemize}
+\end{enumerate}
+Cette orchestration permet d’automatiser la chaîne de traitement de fin de journée, de réduire les interventions manuelles et de garantir la cohérence et l’intégrité des opérations bancaires.
+Voici une rédaction complète et structurée pour ton mémoire sur la section \textbf{Tests et déclenchements des jobs TFJ dans JS7} :
+
+\section{Tests et déclenchements}
+
+Après avoir configuré les répertoires, déposé les scripts nécessaires et attribué les permissions adéquates, il est crucial de tester l’exécution des workflows et jobs pour valider leur bon fonctionnement dans l’environnement JS7. Cette phase permet de détecter et corriger les erreurs avant la mise en production.
+
+Cette section décrit les étapes pour déclencher les jobs, suivre leur exécution et résoudre les éventuels problèmes.
+
+\subsection{ Déclenchement manuel}
+
+Le déclenchement manuel est utilisé principalement pour tester les workflows avant automatisation. Il permet de vérifier que chaque job s’exécute correctement et que les paramètres, tels que le numéro d’ordonnancement \verb|CACC| ou les modules \verb|lib3|, sont correctement pris en compte.
+
+Les étapes sont les suivantes :
+
+\begin{enumerate}
+    \item \textbf{Accès à JOC Cockpit JS7}
+Connectez-vous à l’interface JOC Cockpit avec vos identifiants administrateur.
+
+    \item \textbf{Sélection d’un workflow}
+Accédez à la liste des workflows importés et choisissez le workflow à tester.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{workflows.png}
+    \caption{workflows BANK_00060 }
+    \label{fig:si}
+\end{figure}
+    \item \textbf{Lancement du workflow}
+Cliquez sur \textbf{"Exécuter maintenant"} pour démarrer le workflow manuellement.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{workflow2.png}
+    \caption{execution du job BANK_00060 }
+    \label{fig:si}
+\end{figure}
+    \item \textbf{Suivi en temps réel}
+Dans le tableau de bord, vous pouvez suivre l’exécution de chaque job :
+
+    \begin{itemize}
+        \item \textbf{Succès} : le job s’est terminé correctement.
+        \item \textbf{Échec} : une erreur est survenue, nécessitant une vérification du script ou des paramètres.
+        \item \textbf{En cours d’exécution} : le job est actif, le suivi permet de détecter tout blocage.
+    \end{itemize}
+
+    \item \textbf{Vérification des logs}
+    \begin{itemize}
+        \item Chaque job génère un fichier log dédié (par exemple \verb|/tmp/EXPERTIZBANK_000350.log|) qui contient les informations détaillées de l’exécution, y compris le retour du script \verb|execEOD.sh| ou \verb|execSilence.sh|.
+        \item Analysez ces logs pour identifier les éventuels problèmes liés aux variables d’environnement, aux permissions ou à l’accès aux fichiers.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{\paragraph{ Déclenchement automatique}
+}
+
+Une fois que les tests manuels sont satisfaisants, les workflows peuvent être configurés pour s’exécuter automatiquement, selon des règles de planification ou des dépendances spécifiques.
+
+\begin{enumerate}
+    \item \textbf{Planification basée sur l’heure}
+Un workflow TFJ peut être programmé pour s’exécuter tous les jours à une heure précise (par exemple, à \textbf{23h00}), garantissant la cohérence des traitements de fin de journée.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{day.png}
+    \caption{calendrier de planification }
+    \label{fig:si}
+\end{figure}
+    \item \textbf{Planification basée sur les dépendances}
+    \begin{itemize}
+        \item Un workflow peut être configuré pour démarrer automatiquement \textbf{après la réussite d’un autre workflow}.
+        \item Cette configuration est particulièrement utile pour les chaînes de traitement où chaque étape doit se dérouler dans un ordre strict :
+Pré-chemin critique → Chemin critique → Post-chemin critique.
+
+        \item JS7 permet de définir ces dépendances afin d’éviter l’exécution d’un job si un job précédent a échoué.
+    \end{itemize}
+    \item \textbf{Surveillance et alertes}
+    \begin{itemize}
+        \item Les workflows automatisés peuvent être surveillés via le tableau de bord JS7, avec des alertes configurables en cas d’échec ou de retard.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{notification.png}
+    \caption{Configurations des notifications }
+    \label{fig:si}
+\end{figure}
+        \item Cette supervision garantit que les traitements bancaires de fin de journée sont réalisés correctement et à temps.
+    \end{itemize}
+\end{enumerate}

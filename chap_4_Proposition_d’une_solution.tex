@@ -1,0 +1,487 @@
+\chapter {\color {grey}PROPOSITION DE LA SOLUTION D’OPTIMISATION DU TRAITEMENT DE FIN DE JOURNÉE (TFJ) 
+}
+ 
+\paragraph{}
+
+Ce chapitre présente une solution moderne d’optimisation du Traitement de Fin de Journée (TFJ). L’approche repose sur une analyse du processus actuel dans Amplitude Bank s'appuyant sur les outils de monitoring existants et les données historiques, dans le but d'identifier les goulots d'étranglement et de formuler des propositions d'optimisation ciblées et prioritaires. Sur cette base, une architecture cible optimisée est proposée, intégrant automatisation et supervision centralisée. Enfin, la mise en   œuvre repose sur  l'integration de Jobscheduler JS7 au Core Banking en garantissant rapidité, fiabilité et traçabilité du TFJ. 
+
+
+Face à ces défis, ce chapitre propose une solution d’optimisation basée sur l’intégration de JobScheduler JS7, une plateforme d’orchestration avancée capable de répondre aux exigences métiers et techniques spécifiques du Core Banking Amplitude Bank. Nous détaillerons les besoins, la solution proposée, sa mise en œuvre ainsi que les bénéfices attendus.
+
+ 
+
+\section{Analyse du processus actuel de TFJ dans Amplitude Bank  }
+
+\subsection{Analyse des performances du TFJ actuel }
+
+\subsubsection{Programme Amplitude : cbgestfjo}
+\paragraph{}
+Le traitement de fin de journée comprend trois étapes principales successives :
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{tfjencours.png}
+    \caption{Chaine TFJ sous forme d’arbre (cbgestfjo_1)}
+    \label{fig:si}
+\end{figure}
+
+\begin{itemize}
+    \item  Un premier traitement nommé 'pré-chemin critique' qui contient tous les programmes batch pouvant
+\end{itemize}
+s’exécuter avant la fermeture des agences.
+\begin{itemize}
+    \item Le traitement majeur, dit 'chemin critique' qui contient tous les programmes batch devant s’exécuter avec les agences fermées.
+\end{itemize}
+\begin{itemize}
+    \item Le dernier traitement nommé 'post-chemin critique' qui contient tous les programmes batch pouvant s’exécuter après la réouverture des agences et n’étant pas primordiaux à l’activité de la banque
+(éditions, etc …)
+\end{itemize}
+ cbgestfjo ,Ce programme permet de visualiser, modifier et exécuter le traitement de fin de journée via un arbre.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{tfj.png}
+    \caption{Visualistion du traitement de fin de journée dans Amplitude Bank}
+    \label{fig:si}
+\end{figure}
+\paragraph{}
+Lorsque le TFJ est en cours d’exécution, les couleurs des traitements dans l’arbre ont la signification
+suivante :
+\begin{itemize}
+    \item Gris : Le programme ne sera pas lancé.
+    \item Vert : Le programme a déjà été exécuté.
+    \item  Bleu : Le programme sera exécuté.
+    \item  Fond gris : Le programme est en cours d’exécution.
+    \item Rouge : Le programme est en erreur.
+\end{itemize}
+En cas d’erreur sur l’un des programmes de la chaîne, le diagnostic est généré automatiquement.
+Le bouton de génération manuelle sert en cas d’arrêt inattendu du programme cbgestfjo.
+Le programme central de la chaîne, \textbf{\verb|cbgestfjo|}, orchestre l’ensemble des traitements. Si ce programme s’arrête de manière inattendue, l’exécution du TFJ peut être interrompue, rendant nécessaire l’usage du bouton de génération manuelle pour relancer le processus. 
+
+\subsubsection{2. Limites résultante de ce programme}
+
+Malgré ces mécanismes, le système actuel présente plusieurs limites :
+
+\begin{itemize}
+    \item Relance manuelle obligatoire : toute interruption de \verb|cbgestfjo| nécessite l’intervention d’un opérateur pour relancer le processus.
+    \item Diagnostic limité : bien que généré automatiquement, le diagnostic ne couvre pas toujours toutes les causes possibles d’erreur.
+    \item Supervision dispersée : l’état des programmes n’est visible qu’au sein de l’arbre, ce qui complique le suivi dans des environnements complexes avec de nombreux traitements.
+    \item Risque de propagation des erreurs : une erreur non traitée peut affecter les programmes dépendants, entraînant un blocage partiel ou total du TFJ.
+
+\end{itemize}
+\paragraph{}
+Ces limites montrent que le TFJ actuel reste fragile et dépendant de l’intervention humaine, ce qui peut entraîner des retards dans la clôture des comptes, des incohérences dans les données, voire des risques financiers pour la banque. 
+
+
+\subsubsection{La console de suivie du traitement}: le programme  Amplitude evprod
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{evprod.png}
+    \caption{Console de suivie du traitement}
+    \label{fig:si}
+\end{figure}
+
+\paragraph{}
+La console liée au programme evprod  est l’outil central d’Amplitude Bank pour le suivi des traitements de fin de journée (TFJ). Elle permet de superviser les programmes exécutés, d’identifier les anomalies et de mesurer les performances de chaque étape. ce programme se compose de cinq onglets principaux :
+
+\begin{itemize}
+    \item Informations TFJ : fournit l’état global du traitement, le calendrier d’exécution et les dépendances entre tâches.
+    \item Erreur TFJ: recense toutes les erreurs détectées lors de l’exécution et permet d’analyser leur fréquence et leur impact.
+    \item Statistiques TFJ : affiche les durées d’exécution des programmes et des transactions, permettant de repérer les traitements les plus longs et les plus gourmands en ressources.
+    \item Verrous Oracle : indique les verrous présents dans la base Oracle, responsables éventuels de blocages ou de ralentissements du TFJ.
+    \item Longues transactions Oracle : met en évidence les transactions qui durent anormalement longtemps, pouvant affecter la performance globale.
+\end{itemize} 
+
+
+\paragraph{}
+Attardons nous sur l'onglet \textit{Statistiques TFJ} de la console evprod qui  constitue un outil central pour le diagnostic de performance.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{stat.png}
+    \caption{Onglet "Statistiques TFJ" / "TFJ"}
+    \label{fig:si}
+\end{figure}
+Il peut être consulté aussi bien en cours de journée que pendant ou après le TFJ, afin de disposer d’indicateurs précis sur les temps d’exécution. Cet onglet est structuré en trois parties complémentaires :
+
+\begin{enumerate}
+    \item Vue par jour : présente la durée totale des traitements exécutés chaque jour, permettant d’identifier les variations de performance d’une journée à l’autre.
+    \item Vue par programme : affiche les statistiques d’exécution d’un programme spécifique sur plusieurs jours, ce qui facilite la détection des anomalies récurrentes ou des lenteurs propres à un batch.
+    \item Vue détaillée d’un TFJ donné : fournit une liste complète des programmes exécutés lors d’un TFJ, avec leurs durées respectives, permettant d’isoler rapidement les traitements anormalement longs.
+\end{enumerate}
+
+\subparagraph{Utilisation de la vue TFJ}
+
+La vue dédiée au TFJ complet est particulièrement utile car elle permet de :
+
+\begin{itemize}
+    \item Visualiser l’historique des programmes exécutés par date.
+    \item Comparer leurs durées d’exécution sur plusieurs jours.
+    \item Mettre en évidence les programmes ayant des temps anormalement élevés ou irréguliers.
+    \item 
+\end{itemize}
+\textbf{Exploitation des la tables} \verb|fjo_stat1| et \verb|fjo_stat2  pour l’analyse des performances 
+\paragraph{ }
+ Pour compléter les informations fournies par l’onglet \textit{Statistiques TFJ} d’evprod, Amplitude Bank met à disposition la table \verb|fjo_stat1|, qui contient les statistiques détaillées d’exécution des programmes TFJ et \verb|fjo_stat2| pour la performance des traitements de fin de journée . Ces tables permettent de réaliser des analyses plus fines et historiques pour identifier les goulots d’étranglement et orienter les optimisations. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{report.jpg}
+    \caption{Reporting avec Power BI sur la table fjo-stat1 "TFJ"}
+    \label{fig:si}
+\end{figure}
+\paragraph{}
+ \begin{table}[H]
+\centering
+\begin{tabular}{|>{\centering\arraybackslash}p{1cm}|c|>{\centering\arraybackslash}p{5cm}|p{5cm}|}
+\hline
+\textbf{Classe ID} & \textbf{Temps d’exécution} & \textbf{Impact sur le TFJ} & \textbf{Action recommandée} \\
+\hline
+1 & $x < 5s$ & Faible. Programmes très rapides, pas de risque majeur. & Aucun besoin d’optimisation spécifique, simple suivi. \\
+\hline
+2 & $5s \leq x < 1min$ & Moyen. Impact modéré si le nombre de programmes augmente. & Surveiller ces programmes, envisager une optimisation préventive (requêtes SQL, index). \\
+\hline
+3 & $1min \leq x < 5min$ & Élevé. Risque de blocage et rallongement du TFJ. & Cibler en priorité : optimiser les requêtes, indexer les tables, paralléliser ou replanifier les traitements. \\
+\hline
+\end{tabular}
+\caption{Analyse d’impact des programmes du TFJ par classe d’exécution}
+\end{table}
+
+
+
+\paragraph{}
+L’analyse statistique issue de la table \verb|fjo_stat1| et présentée ci-dessus met en évidence une concentration de 87,5 \% des programmes du TFJ avec un temps d’exécution inférieur à 5 secondes. Ces traitements, classés en \textbf{Classe 1}, ne constituent pas un frein majeur au processus global. En revanche, 11,9 \% des programmes (Classe 2) présentent une durée comprise entre 5 secondes et 1 minute. Bien que non critiques individuellement, leur volume peut avoir un impact sur la fluidité des traitements si leur nombre venait à croître. Enfin, deux programmes identifiés en \textbf{Classe 3} dépassent la minute d’exécution (ex. \verb|cbedccl| et \verb|cbmo200|), représentant de véritables points de blocage susceptibles d’allonger de manière significative le TFJ.
+\paragraph{}
+ Cette répartition souligne la nécessité de concentrer les efforts d’optimisation sur les classes 2 et surtout 3, par une révision des requêtes SQL, une meilleure gestion des index ou une parallélisation des exécutions.
+Permettre une planification fine et flexible (périodicité, dépendances).
+Offrir une supervision centralisée et temps réel.
+Mettre en place un système de gestion d’erreurs et de relance automatique.
+Fournir un système d’alerting efficace (emails, dashboards, logs).
+Historiser les traitements (traces, logs, rapports d’exécution).
+Gérer les accès selon les profils (rôles, permissions).
+Proposer une interface conviviale accessible aux utilisateurs non techniques.
+
+\section{Les besoins fonctionnels  l’optimisation du TFJ dans Amplitude Bank }
+
+\paragraph{}
+Pour répondre aux besoins identifiés dans l’optimisation du Traitement de Fin de Journée (TFJ), le système doit garantir les fonctionnalités suivantes :
+
+\begin{itemize}
+    \item \textbf{Planification fine et flexible}
+    \begin{itemize}
+        \item Gestion de la périodicité des traitements.
+        \item Gestion des dépendances entre les programmes pour éviter les blocages.
+        \item Parallélisation des programmes les plus consommateurs de ressources
+    \end{itemize}
+    \item \textbf{Supervision centralisée et en temps réel}
+    \begin{itemize}
+        \item Visualisation des états des programmes (terminé, en cours, en erreur).
+        \item Tableau de bord interactif pour suivre le TFJ de bout en bout.
+    \end{itemize}
+    \item \textbf{Gestion des erreurs et relance automatique}
+    \begin{itemize}
+        \item Détection automatique des échecs et mise en place de relances sans intervention manuelle.
+        \item Possibilité de relancer manuellement si nécessaire.
+    \end{itemize}
+    \item \textbf{Système d’alerting efficace}
+    \begin{itemize}
+        \item Notifications par email ou tableau de bord en cas d’anomalie.
+        \item Historique des erreurs et rapports détaillés pour le diagnostic.
+    \end{itemize}
+    \item \textbf{Historisation des traitements}
+    \begin{itemize}
+        \item Conservation des traces et logs d’exécution.
+        \item Génération de rapports d’exécution pour le suivi et l’audit.
+    \end{itemize}
+    \item \textbf{Automatisation des traitements}
+    \begin{itemize}
+        \item Lancement automatique selon une heure précise ou un calendrier défini.
+        \item Planification flexible, gestion des dépendances et parallélisation des programmes.
+        \item Relance automatique des traitements en erreur et alerting immédiat.
+    \end{itemize}
+\end{itemize}
+En conclusion, ces besoins fonctionnels constituent la base nécessaire pour moderniser le TFJ, réduire les interventions manuelles et améliorer la fluidité, la fiabilité et la traçabilité des traitements. 
+
+\paragraph{}
+L’integration  d’un ordonnanceur moderne tel que JS7 (JobScheduler) constitue la solution optimale. JS7 permetra  de transformer le TFJ en un workflow automatisé, fiable et supervisé, tout en assurant la continuité des traitements et la réduction des interventions manuelles. 
+
+\section{Les besoins non fonctionnels }
+Outre les besoins fonctionnels, il est essentiel de prendre en compte les besoins non fonctionnels qui définissent les contraintes et qualités du système TFJ automatisé avec JobScheduler JS7. Ces besoins garantissent que le système fonctionne de manière fiable, sécurisée et performante dans le contexte bancaire. 
+
+Le système doit offrir des performances optimales, en exécutant les traitements de fin de journée dans un délai défini pour assurer l’ouverture des services bancaires le lendemain. La fiabilité et la disponibilité sont également primordiales : le système doit continuer à fonctionner même en cas de panne d’un serveur, avec des mécanismes de reprise automatique en cas d’échec d’un job. La \textbf{sécurité} constitue un autre point critique, avec des accès contrôlés au Controller, aux Agents et à la base de données, ainsi que la protection des données sensibles pendant l’exécution des scripts et dans les logs.
+
+La traçabilité et l’audit sont nécessaires pour enregistrer tous les événements, succès et échecs de jobs, et pour permettre la génération de rapports destinés au contrôle interne et aux audits bancaires. Le système doit également être scalable, capable de gérer un nombre croissant de jobs ou l’ajout de nouveaux serveurs et agents sans modification majeure. La compatibilité et l’interopérabilité avec l’infrastructure existante (serveurs RHEL 9, scripts Amplitude, base de données) doivent être assurées pour garantir un fonctionnement harmonieux. Enfin, la maintenabilité est indispensable : le système doit permettre une mise à jour facile des scripts, une gestion simplifiée des jobs et une documentation claire pour l’exploitation et la maintenance.
+
+
+ \section{Architecture générale de JS7 et son fonctionnement}
+
+JS7 (JobScheduler) est une solution d’ordonnancement et de supervision de jobs, permettant d’automatiser les traitements, de gérer les dépendances et de superviser en temps réel les processus critiques , nous allons l'associer à Amplitude afin d'optimiser le TFJ.
+
+\subsection{Architecture générale de JS7}
+
+L’architecture de JS7 repose sur trois composants principaux :  
+\begin{itemize}
+    \item \textbf{JS7 Controller} : composant central responsable de l’ordonnancement, de la planification et du suivi des jobs. Il gère : 
+    \begin{itemize}
+        \item Les dépendances entre les jobs.  
+        \item La planification selon les calendriers (jours ouvrés, week-ends, jours fériés).  
+        \item Les alertes et notifications en cas d’échec ou d’anomalie.  
+    \end{itemize}
+    
+    \item \textbf{JS7 Agents / Serveurs d’exécution} : machines ou services distants qui exécutent les jobs selon les instructions du controller. Les agents permettent :
+    \begin{itemize}
+        \item L’exécution parallèle des jobs rapides ou non critiques.  
+        \item La relance automatique en cas d’échec.  
+        \item La communication sécurisée avec le controller et les bases de données.
+    \end{itemize}
+    
+    \item \textbf{Base de données JS7} : stocke toutes les informations relatives aux jobs, aux dépendances, aux logs et aux rapports d’exécution. Elle assure :
+    \begin{itemize}
+        \item La traçabilité complète des exécutions.  
+        \item L’historisation pour l’audit et l’analyse des performances.
+        
+
+    \end{itemize}
+
+\end{itemize}
+\paragraph{}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{js7.png}
+    \caption{Diagramme de composant de JS7}
+    \label{fig:si}
+\end{figure}
+
+
+
+
+
+\subsection{Fonctionnement général de JS7}
+
+Le fonctionnement de JS7 peut être résumé en plusieurs étapes clés :  
+
+\begin{itemize}
+    \item Définition des jobs : chaque traitement est défini comme un job, avec ses paramètres, dépendances et priorité.  
+    \item Planification et ordonnancement : le controller calcule l’ordre d’exécution des jobs selon les dépendances et les calendriers.  
+    \item Transmission aux agents : le controller envoie les jobs aux agents pour exécution.  
+    \item Exécution et supervision : les agents exécutent les jobs, enregistrent les logs dans la base et remontent l’état d’avancement au controller.  
+    \item Gestion des erreurs et alertes : en cas d’échec, le controller peut déclencher une relance automatique, envoyer des notifications et consigner l’incident dans les logs.  
+    \item Reporting et historisation : les informations collectées sont utilisées pour les rapports d’exécution, l’analyse des performances et l’optimisation des flux futurs.
+\end{itemize}
+
+
+
+
+
+
+
+\section{Besoins techniques pour l’optimisation du TFJ dans Amplitude Bank }
+
+L’optimisation du Traitement de Fin de Journée (TFJ) dans Amplitude Bank nécessite la mise en place d’un système capable d’automatiser, superviser et sécuriser l’exécution des programmes bancaires critiques. Suite à l’analyse des durées d’exécution et des points de blocage identifiés dans la table \textbackslash{}verb|fjo\_stat1|, il apparaît essentiel de définir des besoins techniques précis pour garantir un TFJ performant et fiable.
+
+\subsection{Infrastructure et serveurs}
+
+Pour supporter l’ordonnancement et l’exécution des programmes TFJ, l’infrastructure doit comprendre :
+
+\begin{itemize}
+    \item Infrastructure sur Rhel 9
+    \item Un serveur JS7 dédié qui communique avec le Core Banking  pour l’ordonnancement et la supervision des jobs.
+    \item Des mécanismes de redondance et haute disponibilité\textbf{ }pour garantir la continuité des traitements même en cas de panne d’un serveur ou d’un service.
+
+
+\end{itemize}
+\subsection{Bases de données}
+
+La base de données constitue le cœur des traitements TFJ :
+
+\begin{itemize}
+    \item La base Amplitude Bank (Oracle) stocke les transactions et les tables TFJ, telles que |fjo\_stat1| ou |bkeve|.
+    \item L’historisation et le suivi des traitements doivent permettre de conserver les logs et rapports d’exécution pour audit et analyse de performance.
+    \item Les requêtes SQL doivent être optimisées via indexation et gestion des transactions afin d’améliorer les performances des programmes longs ou critiques.
+
+
+\end{itemize}
+\subsection{Outils et logiciels}
+
+\begin{itemize}
+    \item Orchestration et planification avec integration d'un calendrier : exécution automatique des programmes selon horaires et dépendances.
+    \item  Reporting : tableaux de bord interactifs avec Metabase(outil de reporting) pour suivre l’état des traitements et générer des rapports.
+    \item Alerting avec SMTP: notifications automatiques en cas d’erreur ou d’anomalie via email ou tableau de bord de Metabase.
+\end{itemize}
+\subsection{Technologies, langages et scripts}
+
+Pour assurer l’automatisation complète et la supervision du TFJ, les langages et scripts suivants sont nécessaires :
+
+\begin{itemize}
+    \item Bash : automatisation des traitements et lancement des programmes sur Linux.
+Lancement automatique des programmes TFJ selon leur ordre et dépendances.relance automatique des traitements en cas d’échec.
+    \item Python : supervision avancée, intégration API et traitement des logs.
+    \item Scripts techniques :
+    \begin{itemize}
+        \item Envoi d’alertes par email ou tableau de bord.
+    \end{itemize}
+    \item Connecteurs et API : communication avec la base Amplitude Bank et autres applications.
+    \item Protocoles sécurisés : SSH, HTTPS pour les échanges entre serveurs et JS7.
+\end{itemize}
+
+\subsection{Intégration et compatibilité}
+   \begin{itemize}
+       \item Compatibilité avec l’environnement Amplitude Bank : intégration des programmes existants avec JS7
+       \item Scalabilité : possibilité d’ajouter de nouveaux traitements ou modules sans perturber le TFJ.
+
+   \end{itemize}
+
+\section{Conception préliminaire de la solution d'optimisation du TFJ  avec JobScheduler JS7 }
+
+\subsection{Les acteurs du système optimisé }
+\paragraph{}
+Pour assurer le bon déroulement du traitement de fin de journée (TFJ) dans Amplitude BANK, plusieurs acteurs, humains et systèmes, interviennent de manière coordonnée. Cette section présente les principaux acteurs impliqués, leurs rôles et responsabilités dans le processus automatisé orchestré par JobScheduler JS7. 
+\begin{table}[h!]
+\centering
+\caption{Acteurs du système TFJ avec JobScheduler JS7}
+\begin{tabular}{|l|l|p{8cm}|}
+\hline
+\textbf{Acteur} & \textbf{Type} & \textbf{Rôle / Description} \\ \hline
+Exploitant / Superviseur & Humain & Valide la clôture des opérations, surveille l’exécution des jobs, reçoit alertes et notifications. \\ \hline
+JS7 Controller & Système / Logiciel & Ordonnanceur central qui déclenche et supervise les jobs, reçoit les statuts des agents. \\ \hline
+JS7 Agent & Système / Logiciel & Exécute les jobs (scripts TFJ) sur les serveurs ciblés, envoie les résultats et logs au Controller. \\ \hline
+Amplitude BANK (Scripts TFJ) & Système / Logiciel & Contient les scripts batch réalisant les traitements financiers de fin de journée. \\ \hline
+Base de données / Journaux & Système / Logiciel & Stocke les résultats des scripts, les logs d’exécution et les informations d’audit. \\ \hline
+\end{tabular}
+\end{table}
+
+
+
+
+\newpage
+\subsection{Architecture cible détaillée du TFJ optimisé avec JS7}
+
+L’architecture cible décrit l’ensemble des composants et flux nécessaires pour automatiser, superviser et sécuriser le TFJ dans Amplitude Bank à l’aide de JS7. Elle intègre le controller, les jobs, les serveurs d’exécution, la base de données, les scripts d’automatisation et l’interface de supervision.
+
+
+
+\tikzstyle{component} = [rectangle, draw, rounded corners, fill=blue!20, minimum width=3cm, minimum height=0.8cm, text centered]
+\tikzstyle{db} = [cylinder, shape border rotate=90, draw, fill=green!30, minimum width=1cm, minimum height=1.5cm, text centered]
+\tikzstyle{arrow} = [thick,->,>=stealth]
+\begin{figure}[h!]
+    \centering
+\begin{tikzpicture}[node distance=1.8cm]
+
+% Nodes
+\node[component] (user) {Exploitant / Superviseur};
+\node[component, below=of user] (controller) {JS7 Controller \\ (Orchestration)};
+\node[component, below=of controller] (agent) {JS7 Agent \\ (Exécution TFJ)};
+\node[component, below=of agent] (amplitude) {Scripts TFJ \\ Amplitude BANK};
+\node[db, below=of amplitude, yshift=-0.5cm] (db) {Base / Journaux};
+
+% Connections
+\draw[arrow] (user) -- (controller) node[midway, left] {Validation / Notifications};
+\draw[arrow] (controller) -- (agent) node[midway, left] {Ordonne jobs};
+\draw[arrow] (agent) -- (amplitude) node[midway, left] {Exécution scripts};
+\draw[arrow] (amplitude) -- (db) node[midway, left] {Résultats / Logs};
+\draw[arrow] (db.north) -- ++(0,1) -| (controller.south east) node[pos=0.25, right] {Statut / Alertes};
+
+\end{tikzpicture}
+ \caption{Architecture cible du Traitement de Fin de Journée (TFJ) }
+    \label{fig:tfj_simple}
+\end{figure}
+
+\newpage
+\subsection{Diagramme de séquence UML  : interaction entre composants lors du lancement d’un job TFJ }
+\begin{figure}[h!]
+    \centering
+
+\begin{sequencediagram}
+  \newthread{exploitant}{Exploitant}
+  \newinst{controller}{JS7 Controller}
+  \newinst{agent}{JS7 Agent}
+  \newinst{amplitude}{Amplitude (Scripts TFJ)}
+  \newinst{db}{Base de données}
+
+  \begin{call}{exploitant}{Valide clôture}{controller}{Déclenche TFJ}
+  \end{call}
+
+  \begin{call}{controller}{Envoi job}{agent}{Ack}
+  \end{call}
+
+  \begin{call}{agent}{Exécution script}{amplitude}{Résultat}
+  \end{call}
+
+  \begin{call}{agent}{Enregistrement logs}{db}{Ok}
+  \end{call}
+
+  \begin{call}{agent}{Statut job}{controller}{Succès/Échec}
+  \end{call}
+
+  \begin{sdblock}{Condition}{Succès}
+    \mess{controller}{Job suivant}{agent}
+  \end{sdblock}
+
+  \begin{sdblock}{Condition}{Échec}
+    \mess{controller}{Alerte + reprise automatique}{exploitant}
+  \end{sdblock}
+
+  \mess{controller}{Notification de fin TFJ}{exploitant}
+
+\end{sequencediagram}
+
+ \caption{Architecture de séquence }
+    \label{fig:tfj_simple}
+\end{figure}
+\newpage
+\subsection{Diagramme d’activités }
+\clearpage
+\begin{figure}[p]
+    \centering
+    \begin{tikzpicture}[node distance=2cm]
+
+        % Styles
+        \tikzstyle{startstop} = [ellipse, minimum width=2.5cm, minimum height=1cm,text centered, draw=black, fill=green!30]
+        \tikzstyle{process} = [rectangle, minimum width=4cm, minimum height=1cm, text centered, draw=black, fill=blue!20, rounded corners]
+        \tikzstyle{decision} = [diamond, aspect=2, text centered, draw=black, fill=orange!30]
+        \tikzstyle{arrow} = [thick,->,>=stealth]
+
+        % Nœuds
+        \node (start) [startstop] {Début};
+        \node (close) [process, below of=start] {Clôture des opérations de la journée};
+        \node (trigger) [process, below of=close] {Déclenchement TFJ par JS7};
+        \node (exec) [process, below of=trigger] {Exécution d’un job batch};
+        \node (superv) [process, below of=exec] {Supervision JS7};
+        \node (check) [decision, below of=superv, yshift=-0.5cm] {Job terminé ?};
+        \node (ok) [process, right of=check, xshift=4cm] {Job suivant};
+        \node (fail) [process, left of=check, xshift=-5cm, fill=red!30] {Alerte + reprise automatique};
+        \node (logs) [process, below of=check, yshift=-6cm] {Archivage des journaux};
+        \node (notif) [process, below of=logs] {Notification de fin du TFJ};
+        \node (end) [startstop, below of=notif] {Fin};
+
+        % Flèches
+        \draw [arrow] (start) -- (close);
+        \draw [arrow] (close) -- (trigger);
+        \draw [arrow] (trigger) -- (exec);
+        \draw [arrow] (exec) -- (superv);
+        \draw [arrow] (superv) -- (check);
+
+        % Décision : Oui
+        \draw [arrow] (check.east) -- ++(2,0) -- ++(0,2) node[midway,right]{Oui} -- (ok.north);
+        \draw [arrow] (ok.south) -- ++(0,-6.5) -- (logs.east);
+
+        % Décision : Non
+        \draw [arrow] (check.west) -- ++(-2,0) -- ++(0,2) node[midway,left]{Non} -- (fail.north);
+        \draw [arrow] (fail.south) -- ++(0,-6.5) -- (exec.west);
+
+        % Vers la fin
+        \draw [arrow] (check.south) -- (logs.north) node[midway,right]{Tous les jobs terminés};
+        \draw [arrow] (logs) -- (notif);
+        \draw [arrow] (notif) -- (end);
+
+    \end{tikzpicture}
+    \caption{Diagramme d'activités TFJ}
+    \label{fig:tfj_simple}
+\end{figure}
+\clearpage
+
+
+\newpage
+
+\section{Résumé de cette conception}
+La solution d’optimisation proposée consiste en l’intégration de JobScheduler JS7 afin d’automatiser et d’orchestrer efficacement le traitement de fin de journée (TFJ) dans Amplitude BANK. Ce chapitre a permis d’identifier les besoins fonctionnels et non fonctionnels, de préciser les acteurs et leurs rôles, et de modéliser les processus à travers des diagrammes d’activité, de séquence, de composants et de déploiement. L’adoption de JS7 est justifiée par sa capacité à gérer des workflows complexes, à superviser les tâches critiques et à s’intégrer facilement à l’infrastructure existante. Les spécifications fonctionnelles, techniques et organisationnelles établies constituent une base solide pour la mise en œuvre. Ainsi, cette analyse et cette modélisation préparent la transition vers le chapitre suivant, dédié à l’implémentation concrète de la solution optimisée pour le TFJ.

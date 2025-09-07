@@ -1,0 +1,354 @@
+\chapter {\color {grey}APPROCHES ET THÉORIES DE L’OPTIMISATION DES PROCESSUS MÉTIERS : FOCUS SUR LE TRAITEMENT DE FIN DE JOURNÉE DANS AMPLITUDE BANK  }
+
+Dans le secteur bancaire, les processus métiers jouent un rôle crucial dans le bon fonctionnement des opérations quotidiennes. Parmi ces processus, la chaîne de  traitement de fin de journée (TFJ) revêt une importance particulière, car il garantit la clôture correcte des opérations journalières et prépare les systèmes pour la nouvelle journée. L’optimisation de ces processus de la chaîne est devenue une nécessité pour améliorer la performance, réduire les erreurs, et assurer une meilleure conformité réglementaire. 
+
+L’objectif de ce chapitre est de présenter les concepts théoriques, les mécanismes fonctionnels et les outils technologiques liés à l’optimisation du TFJ dans les systèmes bancaires. L’accent est mis sur la gouvernance  des processus métiers dans un  système d'informations, le fonctionnement des systèmes Core Banking, ainsi que sur l’apport des outils d’ordonnancement.
+
+ 
+
+
+
+
+\section{Le système d'information bancaire (SIB) et le Core Banking   }
+\subsection{Qu’est-ce qu’un SI ?    }
+Un système d’information est un ensemble organisé de ressources (humaines, matérielles, logicielles) qui collecte, stocke, traite et diffuse des informations au sein d’une organisation. Son objectif ? Faciliter la prise de décision, optimiser les processus et améliorer la communication interne et externe. 
+
+
+
+\subsection{Composants d’un Système d’Information}
+
+
+Un système d’information est constitué de plusieurs composants essentiels qui fonctionnent ensemble pour accomplir ses objectifs. Ces composants incluent :
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{image.png}
+    \caption{Composants d’un système d’information}
+    \label{fig:si}
+\end{figure}
+\subsubsection{\textbf{Les Données}}
+
+Cœur du SI, les données (structurées ou non structurées) sont collectées depuis des sources internes (capteurs, formulaires) ou externes (réseaux sociaux, API).
+
+\subsubsection{\textbf{Les Logiciels}}
+
+\begin{itemize}
+    \item Applications métier : ERP, CRM, logiciels de gestion de projet.
+    \item Systèmes d’exploitation : Windows, Linux, macOS.
+    \item Outils d’analyse :Tableau, Power BI, Google Analytics.
+\end{itemize}
+
+\subsubsection{\textbf{Le Matériel (Hardware)}}
+
+\begin{itemize}
+    \item Serveurs, ordinateurs, smartphones.
+    \item Infrastructure réseau (routeurs, switchs).
+    \item Capteurs IoT (Internet des Objets).
+\end{itemize}
+
+\subsubsection{\textbf{ Les Réseaux}}
+
+Les réseaux (locaux, cloud, internet) permettent l’échange sécurisé de données entre utilisateurs et systèmes.
+
+\subsubsection{\textbf{Les Ressources Humaines}}
+
+Les utilisateurs (employés, clients), les développeurs et les administrateurs système sont indispensables au fonctionnement du SI.
+
+
+\subsection{Le Système d’information Bancaire }
+
+Un système d'information bancaire est l'ensemble des ressources humaines, matérielles, logicielles, et des processus qu'une banque utilise pour collecter, stocker, traiter et diffuser des informations. Il est crucial pour gérer les opérations quotidiennes, les comptes clients, les prêts, les transactions financières, tout en assurant la sécurité et la conformité. Le core banking, ou système bancaire central, est un composant essentiel de ce système, agissant comme le "cerveau" de la banque en gérant l'ensemble des fonctions de bas 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{corebanking.png}
+    \caption{Le système d’information bancaire}
+    \label{fig:si}
+\end{figure}
+\subsection{Le Core Banking du SIB}
+
+Le Core Banking désigne le système informatique  essentielle qui gère les activités bancaires quotidiennes, telles que l'ouverture de comptes, le traitement des transactions, les prêts, et la gestion des informations des clients, en centralisant les opérations sur une seule entité sécurisée et en les rendant accessibles depuis n'importe quelle succursale ou canal numérique. Il fonctionne comme le « système nerveux central » de la banque, assurant la cohérence, la sécurité et la conformité des opérations.  
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{roleSIB.png}
+    \caption{Le core banking}
+    \label{fig:si}
+\end{figure}
+Il prend en charge plusieurs fonctions essentielles d'une banque :
+
+\begin{itemize}
+    \item Gestion des comptes :Permet aux clients d'accéder à leur compte pour des dépôts, des retraits ou des modifications. 
+    \item Traitement des transactions :Gère les flux de paiements et toutes les opérations financières quotidiennes en temps réel. 
+    \item Gestion des prêts et crédits :Suit le cycle de vie des prêts, de la demande à l'approbation, et aide à l'évaluation des risques de crédit. 
+    \item Gestion de la relation client (CRM) :Stocke les données clients, suit les interactions et génère des rapports pour des services personnalisés. 
+    \item Reporting et conformité :Fournit les données nécessaires au suivi des performances, à la prise de décisions et à la conformité réglementaire. 
+\end{itemize}
+ 
+
+
+Il doit assurer :
+
+\begin{itemize}
+    \item La sécurité et la confidentialité des données.
+    \item L’automatisation des opérations bancaires courantes.
+    \item La traçabilité et la conformité réglementaire.
+    \item L’intégration avec des acteurs externes (opérateurs de paiement, régulateurs, partenaires).
+\end{itemize}
+Ces exigences justifient la nécessité d’une infrastructure robuste, évolutive et pilotée par des processus bien définis.
+
+ \\
+
+
+
+
+\subsection{Le Core Banking "Amplitude BANK "  }
+
+Amplitude est une solution de Core Banking System  développée par Sopra Banking Software. Il s’agit d’un progiciel de gestion bancaire centralisé qui prend en charge l’ensemble des opérations bancaires de base et avancées, telles que la gestion des dépôts, des crédits, des paiements, de l’épargne, des informations clients et du reporting réglementaire. Cette solution est largement utilisée par de nombreuses banques, notamment en Afrique, où elle est appréciée pour sa modularité et sa conformité aux réglementations locales.  
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{acceuilamplidude.png}
+    \caption{accueil du core banking Amplitude}
+    \label{fig:si}
+\end{figure}
+
+
+\subsubsection{Architecture générale}
+
+Amplitude repose sur une architecture modulaire dans laquelle chaque fonction est intégrée sous forme de module indépendant mais interconnecté. L’ensemble s’appuie sur une base de données relationnelle, le plus souvent Oracle, qui centralise les informations relatives aux clients, aux comptes et aux opérations. Le système offre un fort niveau de paramétrage, ce qui permet de configurer des produits bancaires, des workflows ou encore des règles de calcul, sans qu’il soit nécessaire de modifier le code source.
+
+Par ailleurs, Amplitude est conçu pour s’intégrer avec des systèmes tiers, notamment les canaux digitaux (mobile banking, internet banking), les systèmes de paiement internationaux (SWIFT, GIMAC, Visa, Mastercard) ainsi que des outils de reporting et de pilotage de type Business Intelligence.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{amplitude.png}
+    \caption{architecture amplitude}
+    \label{fig:si}
+\end{figure}
+
+\textbf{Modules fonctionnels }
+ Amplitude  implémente plusieurs modules fonctionnels permettant de couvrir l’ensemble des métiers bancaires. Chaque module est spécialisé dans un domaine particulier, mais tous sont interconnectés afin d’assurer une gestion cohérente et centralisée des opérations.
+
+On peut distinguer principalement :
+
+\begin{enumerate}
+    \item \textbf{Module Comptes et Épargne (Deposits \& Savings)}
+    \begin{itemize}
+        \item Gestion des comptes courants et comptes d’épargne.
+        \item Paramétrage des produits d’épargne (taux, frais, conditions).
+        \item Suivi des opérations (dépôts, retraits, virements internes, clôtures).
+    \end{itemize}
+    \item \textbf{Module Crédits et Engagements (Loans \& Credits)}
+    \begin{itemize}
+        \item Mise en place, suivi et gestion des crédits aux particuliers et aux entreprises.
+        \item Gestion des échéanciers, taux d’intérêt et garanties.
+        \item Calcul automatique des intérêts et pénalités en cas de retard.
+    \end{itemize}
+    \item \textbf{Module Moyens de Paiement (Payments \& Cards)}
+    \begin{itemize}
+        \item Gestion des cartes bancaires (émission, suivi, blocage).
+        \item Traitement des virements, prélèvements et chèques.
+        \item Intégration avec les plateformes locales de paiement (ex. GIMAC en Afrique Centrale).
+    \end{itemize}
+    \item \textbf{Module Opérations de Change et Trésorerie (Treasury \& Forex)}
+    \begin{itemize}
+        \item Gestion des devises, taux de change, arbitrages.
+        \item Suivi des opérations de trésorerie et de liquidité.
+        \item Reporting sur la position de change de la banque.
+    \end{itemize}
+    \item \textbf{Module Comptabilité Générale et Reporting (General Ledger \& Reporting)}
+    \begin{itemize}
+        \item Production automatique des écritures comptables issues des opérations bancaires.
+        \item Intégration avec les systèmes de reporting réglementaire (Bâle II/III, normes locales).
+        \item Consolidation et audit des états financiers.
+    \end{itemize}
+    \item \textbf{Module Gestion de la Relation Client (CRM bancaire)}
+    \begin{itemize}
+        \item Centralisation des informations clients.
+        \item Suivi des interactions et de l’historique des opérations.
+        \item Support aux campagnes marketing et gestion des réclamations.
+    \end{itemize}
+    \item \textbf{Module Sécurité et Administration}
+    \begin{itemize}
+        \item Gestion des utilisateurs, profils et droits d’accès.
+        \item Suivi des journaux (logs) et traçabilité des opérations.
+        \item Gestion de la conformité (KYC, lutte contre le blanchiment – AML).
+    \end{itemize}
+\end{enumerate}
+ 
+    
+
+
+\section{La gouvernance des processus metiers d'un SI }
+
+\subsection{Qu'est-ce qu'un processus métier? }
+
+Un processus métier (ou \textit{business process} en anglais) est une suite d’activités ou d’actions organisées et coordonnées qui sont réalisées par une entreprise ou une organisation pour atteindre un objectif spécifique lié à ses activités principales. 
+
+On distingue souvent :
+
+\begin{itemize}
+    \item Processus opérationnels : liés directement au cœur de métier (ex. : traitement des transactions).
+    \item Processus de support : supportent les activités principales (ex. : gestion des ressources humaines).
+    \item Processus de gestion : assurent le pilotage et le contrôle de l’entreprise (ex. : planification stratégique, suivi des performances).
+\end{itemize}
+
+
+\subsection{processus metiers:Le traitement de fin de journée dans le  Core Banking }
+Le traitement de fin de journée (TFJ) désigne un ensemble de traitements informatiques exécutés à la fermeture de la journée bancaire. Il inclut notamment :
+
+\begin{itemize}
+  \item   La clôture des transactions de la journée: s’assurer que toutes les opérations (virements, paiements, dépôts, retraits, crédits, etc.) ont bien été enregistrées et traitées.
+    \item La génération des états comptables et financiers: produire automatiquement les écritures liées aux opérations journalières.
+    \item Le calcul des intérêts et commissions,
+    \item La mise à jour des soldes de comptes: calculer les soldes de tous les comptes (clients, internes, interbancaires).
+    \item L’archivage des opérations: stocker de manière sécurisée les informations sensibles du jour.
+    \item La préparation des fichiers de reporting réglementaire:Produire des rapports réglementaires : fournir les états requis par les autorités de tutelle (Banque Centrale, COBAC, etc.).
+    \item Préparer les systèmes pour une nouvelle journée bancaire : notamment en réinitialisant les compteurs, actualisant les dates et programmant les tâches du lendemain.
+\end{itemize}
+ 
+Ce processus, généralement réalisé en heures creuses, doit être fiable, rapide et automatisé afin d’éviter des retards dans l’ouverture de la journée suivante ou dans la disponibilité des données consolidées. Tout dysfonctionnement dans le TFJ peut compromettre la continuité des services, la conformité réglementaire et la satisfaction des clients. 
+
+\subsection{Qu'est-ce que la gouvernance des processus metiers? }
+
+La gouvernance des processus : désigne l’ensemble des structures, des rôles, des responsabilités et des pratiques mises en place pour établir une vision claire et cohérente des processus métiers en œuvre au sein de l’organisation. Elle définit des standards et des bonnes pratiques pour la modélisation, la mise en œuvre, le suivi et l’amélioration de ces processus avec l’aide d’outils et des technologies qui soutiennent cette gestion. 
+Cette gouvernance, issue du Business Process Management (BPM), vise à optimiser et à contrôler les processus pour une meilleure efficacité organisationnelle. Elle assure une gestion cohérente et maîtrisée des changements, améliorant ainsi la performance globale de l'entreprise. 
+
+Que vous ayez une petite entreprise ou une grande entreprise, ces éléments de gouvernance des processus assurent le bon fonctionnement de vos opérations :
+
+\begin{itemize}
+    \item Les politiques et les procédures
+\end{itemize}
+Ce document décrit les politiques, les procédures opérationnelles normalisées (PON), la responsabilité, les contrôles et la mesure de la performance. L'établissement de ces lignes directrices crée une feuille de route pour les employés, leur permettant de gérer les flux de travail organisationnels complexes.
+
+\begin{itemize}
+    \item Rôles et responsabilités
+\end{itemize}
+Toute initiative réussie de gouvernance de processus comprend une structure clairement définie des rôles et des responsabilités. Par exemple, vous pourriez avoir un responsable de processus pour motiver votre équipe et un responsable de processus pour superviser l'efficacité globale du processus. Clarifier ces rôles et responsabilités favorise la responsabilisation et accélère la prise de décision.
+
+\begin{itemize}
+    \item Coopération et communication
+\end{itemize}
+Impliquer vos parties prenantes garantit le succès de la gouvernance des processus au sein de votre organisation. En impliquant les membres de votre équipe dans la prise de décision et en leur donnant la parole, vous favorisez une culture de communication, de collaboration et de responsabilisation au sein de votre organisation.
+
+\begin{itemize}
+    \item Indicateurs de performance clés (KPI)
+\end{itemize}
+Pour évaluer l'efficacité des processus et leur adéquation avec des objectifs plus larges, vous devez suivre des indicateurs clés. Ces indicateurs révèlent vos progrès et vos opportunités de croissance, et aident votre entreprise à prendre de meilleures décisions.
+
+\begin{itemize}
+    \item Outils de gouvernance des processus
+\end{itemize}
+Une gouvernance de processus efficace repose sur le choix des bons outils. Automatisation des processus et gestion des flux de travail solutions Nintex, par exemple, prend en charge les initiatives de gouvernance des processus. Ces outils vous permettent de concevoir, d'automatiser et d'optimiser les processus, et s'intègrent aux plateformes existantes de votre infrastructure technologique pour faciliter la communication et la connexion entre les applications.
+
+ \subsection{Modélisation des processus : cas du traitement de fin de journée  }
+
+La modélisation des processus métiers constitue un levier opérationnel majeur pour mettre en œuvre la gouvernance. Elle permet de représenter les processus de manière structurée, normalisée et compréhensible par toutes les parties prenantes (métiers, IT, contrôle interne, audit…). 
+
+Dans le cadre du TFJ, la modélisation :
+
+\begin{itemize}
+    \item Facilite la compréhension des enchaînements de scripts ou de tâches,
+    \item Permet d’identifier les interdépendances et les risques d’erreurs,
+    \item Sert de base à l’automatisation,
+    \item Favorise la collaboration entre les équipes fonctionnelles et techniques.
+\end{itemize}
+Les notations telles que BPMN (Business Process Model and Notation) sont couramment utilisées pour représenter visuellement les étapes du TFJ, en indiquant les conditions de déclenchement, les exceptions et les règles métier associées.
+
+La représentation des flux permet également d’élaborer une version optimisée du processus (To-Be), en y intégrant les solutions techniques prévues (ex. : ordonnanceur JS7), les temps d’exécution attendus et les règles de supervision.
+
+  \subsection{Automatisation  des processus : } 
+
+L’automatisation de processus   vise à supprimer les interventions manuelles répétitives et à fiabiliser l’exécution des traitements. Elle permet de :
+
+\begin{itemize}
+    \item Réduire les erreurs humaines,
+    \item Garantir la cohérence des données,
+    \item Gagner en rapidité et en régularité,
+    \item Améliorer la supervision et le contrôle.
+\end{itemize}
+Dans le domaine bancaire, l’automatisation s’appuie principalement sur des ordonnanceurs de tâches , capables de déclencher des scripts selon des conditions spécifiques, de gérer les enchaînements logiques entre jobs, et d’émettre des alertes en cas de défaillance.
+
+L’automatisation contribue également à renforcer la gouvernance des processus, en assurant une traçabilité complète, une historisation des exécutions, et une capacité de reprise après incident.
+
+ 
+
+% Please add the following required packages to your document preamble:
+% \usepackage{graphicx}
+
+
+
+
+\section{Approches d’optimisation du TFJ: solutions existantes  et leurs limites }
+
+
+L’optimisation du traitement de fin de journée (TFJ) dans les systèmes bancaires a donné lieu, au fil des années, à plusieurs approches techniques.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|p{3cm}|p{2.6cm}|p{3.8cm}|p{3.2cm}|p{3.2cm}|}
+\hline
+\rowcolor[HTML]{E0E0E0}
+\textbf{Projet / Approche} & \textbf{Contexte / Auteur} & \textbf{Méthodologie} & \textbf{Objectifs / Résultats} & \textbf{Avantages / Limites} \\
+\hline
+Optimisation multi-mode ordonnancement & Karabulut Türkseven et al. (2025) \newline Banque turque & 
+Modélisation TFJ en problème MRCPSP, programmation linéaire mixte + recuit simulé & 
+Réduction de la durée du TFJ, meilleure allocation des ressources & 
++ Rigoureux et efficace \newline - Complexe et données précises nécessaires \\
+\hline
+Orchestration avancée et parallélisation & Grandes institutions financières européennes & 
+Moteur d’orchestration avec priorisation, parallélisation des jobs & 
+Diminution du temps TFJ de 30-50\% & 
++ Gains rapides, industrialisé \newline - Coût licence, complexité de mise en place \\
+\hline
+Optimisation SQL batch et workflow & Banque commerciale asiatique (2023) & 
+Profiling, optimisation des requêtes SQL et refonte workflow batch & 
+Réduction du TFJ de 2h à 1h10, meilleure stabilité & 
++ Impact direct, pragmatique \newline - Peut nécessiter refonte importante \\
+\hline
+Comparaison d’algorithmes d’ordonnancement & Recherche universitaire (2022) & 
+Évaluation d’algorithmes heuristiques adaptés au TFJ & 
+Identification des algorithmes optimaux selon contexte & 
++ Choix méthodique des algos \newline - Études parfois théoriques \\
+\hline
+Optimisation par data analytics & Banque nord-américaine (2021) & 
+Analyse des logs EOD, data mining pour optimisation des tâches & 
+Réduction des erreurs, meilleure robustesse & 
++ Meilleure qualité et fiabilité \newline - Ne traite pas l’ordonnancement global \\
+\hline
+\end{tabular}
+\caption{Comparaison des projets et approches d’optimisation du TFJ}
+\label{tab:comparaison-projets-tfj}
+\end{table}
+
+  
+\section{Justification de l’optimisation du TFJ par l’intégration de JobScheduler JS7 }
+\paragraph{}{
+Dans Amplitude BANK, le traitement de fin de journée (TFJ) est automatisé principalement via des modules intégrés au système core banking. Cette automatisation repose sur l’exécution séquentielle de scripts batch et de procédures stockées planifiées dans le moteur interne d’Amplitude. Ces scripts couvrent l’ensemble des opérations critiques : clôture des comptes, réconciliation des transactions, mise à jour des états financiers, et génération des rapports réglementaires.
+
+Cependant, cette automatisation présente plusieurs limites. Tout d’abord, la gestion des dépendances entre les tâches est rigide, avec peu de flexibilité pour adapter les workflows en fonction des événements exceptionnels ou des priorités changeantes. La supervision centralisée est limitée, rendant la détection proactive des erreurs difficile et souvent dépendante d’interventions manuelles. Par ailleurs, les capacités de reporting et d’alerte sont sommaires, ce qui impacte la réactivité des équipes opérationnelles en cas d’incident.
+
+Enfin, la montée en charge du TFJ, en particulier lors des périodes de forte activité, met en lumière des contraintes de performance et une augmentation des délais, impactant la disponibilité des services bancaires au début de la journée suivante.
+
+Ces constats soulignent la nécessité d’une solution d’orchestration plus souple, robuste et évolutive pour optimiser le traitement de fin de journée dans Amplitude BANK, d’où l’intérêt de solutions externes comme JobScheduler JS7.
+
+ 
+
+\textbf{JobScheduler JS7} s’impose comme une solution d’orchestration moderne, capable de répondre à ces enjeux grâce à ses fonctionnalités avancées :
+
+\begin{itemize}
+    \item \textbf{Orchestration complète et granulaire} : JS7 permet de modéliser précisément les dépendances entre tâches, de gérer les événements et de piloter des workflows complexes avec des conditions variées, ce qui est crucial pour la coordination fine des étapes du TFJ.
+    \item \textbf{Supervision en temps réel et alerting} : La plateforme offre une interface web intuitive permettant de surveiller l’état des processus, d’alerter immédiatement en cas d’erreurs ou de retards, facilitant ainsi la réactivité opérationnelle.
+    \item \textbf{Intégration facile et compatibilité} : JS7 supporte une large variété de systèmes et langages (batch, scripts, bases de données, API), ce qui permet une intégration progressive dans des environnements hétérogènes sans remise en cause totale des infrastructures existantes.
+    \item \textbf{Flexibilité et évolutivité} : Le système s’adapte à la montée en charge, aux évolutions des processus métiers et aux besoins spécifiques sans complexité excessive, offrant un bon compromis entre puissance et simplicité.
+\end{itemize}
+Par comparaison avec les solutions propriétaires lourdes ou les approches purement mathématiques complexes, JobScheduler JS7 propose un équilibre optimal : une orchestration robuste et complète, sans coûts de licence prohibitifs ni besoins importants en expertise algorithmique. Ainsi, son intégration dans le processus TFJ permet non seulement d’optimiser la performance et la fiabilité, mais aussi de garantir une meilleure maîtrise opérationnelle et une facilité de maintenance à long terme.
+\paragraph{}
+
+En somme, cette revue de littérature a mis en évidence l’importance des processus métiers comme levier de performance et d’optimisation, en montrant leur articulation avec la gouvernance dans les systèmes d’information et la gouvernance des processus. Si les travaux existants sur l'optimisation du TFJ  soulignent la valeur ajoutée de ces approches, ils présentent encore des limites, notamment un manque d’études adaptées aux contextes spécifiques comme celui du secteur bancaire africain. Ces constats justifient la mise en place d’un cadre conceptuel et méthodologique adapté, qui sera développé dans le chapitre suivant. 
+
+
+
+ 
+
+
